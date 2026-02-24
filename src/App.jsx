@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import mapImage from "./assets/citymap.jpg";
 import loadingGif from "./assets/loading.gif";
 import { startThreatSimulation } from "./utils/threatSimulator";
@@ -29,10 +29,10 @@ function App() {
   const [logs, setLogs] = useState([]);
 
 
-  const addLog = (type, message) => {
+  const addLog = useCallback((type, message) => {
     const now = new Date().toLocaleTimeString();
     setLogs((prev) => [...prev.slice(-25), { type, message, time: now }]);
-  };
+  }, []);
 
   
   useEffect(() => {
@@ -49,8 +49,8 @@ function App() {
 
   // Start threat simulation AFTER loading
   useEffect(() => {
-    if (!loading) startThreatSimulation(sectors, setSectors, addLog);
-  }, [loading]);
+    if (!loading) startThreatSimulation(initialSectors, setSectors, addLog);
+  }, [loading, addLog]);
 
   if (loading) {
   return (
